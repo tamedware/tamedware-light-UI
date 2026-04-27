@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tamedware — DNA Renderer</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+
+  <!-- Charts / Mermaid / Split -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://unpkg.com/split.js/dist/split.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --text-primary: #212529;
+      --text-secondary: #6c757d;
+      --border-color: #dee2e6;
+      --card-bg: #ffffff;
+      --header-bg: #e9ecef;
+      --accent: #dc3545;  /* light */
+      --muted: #adb5bd;
+
+      --nav-h: 64px;
+      --footer-h: 60px;
+    }
+    [data-theme="dark"] {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --text-primary: #f0f6fc;
+      --text-secondary: #7d8590;
+      --border-color: #30363d;
+      --card-bg: #21262d;
+      --header-bg: #161b22;
+      --accent: #f25f5c;  /* dark */
+      --muted: #6b7280;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: all .2s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      background: var(--bg-secondary) !important;
+      border-bottom: 1px solid var(--border-color);
+      min-height: var(--nav-h);
+    }
+    .theme-toggle {
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    /* Split two panes */
+    .main-container {
+      display: flex;
+      flex-direction: row;
+      gap: 0;
+      height: calc(100vh - var(--nav-h) - var(--footer-h) - 24px);
+      width: 100%;
+    }
+    .main-container > .pane {
+      flex: 0 0 auto;
+      min-width: 260px;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .gutter {
+      flex: 0 0 auto;
+      background: var(--border-color);
+      position: relative;
+    }
+    .gutter.gutter-horizontal { cursor: col-resize; }
+    .gutter.gutter-horizontal::after {
+      content: ""; position: absolute; top:0; bottom:0; left:50%;
+      width: 2px; transform: translateX(-50%);
+      background: rgba(0,0,0,.12);
+    }
+    [data-theme="dark"] .gutter.gutter-horizontal::after {
+      background: rgba(255,255,255,.12);
+    }
+
+    .pane-header {
+      background: var(--header-bg);
+      padding: .8rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      color: var(--text-primary);
+    }
+    .pane-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: .75rem;
+    }
+
+    .help { color: var(--text-secondary); font-size: .85rem; }
+    textarea#dnaInput {
+      width: 100%;
+      height: calc(100% - 48px);
+      min-height: 300px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: .9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .pill {
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      border-radius: 999px;
+      padding: .2rem .6rem;
+      font-size: .75rem;
+      display: inline-block;
+      margin: .1rem .1rem;
+      color: var(--text-secondary);
+    }
+
+    .card { background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-primary); }
+    .card-header { background: var(--header-bg); border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+    .chart-container { height: 260px; position: relative; }
+    .stats-empty {
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: .9rem;
+    }
+
+    .dna-wrap {
+      height: 180px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 18%, transparent), transparent);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .dna-legend { position: absolute; top: 8px; right: 10px; font-size: .7rem; color: var(--text-secondary); }
+
+    .mermaid {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .footer {
+      margin-top: auto;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      min-height: var(--footer-h);
+      display: flex; align-items: center;
+    }
+
+    .btn-outline { border: 1px solid var(--border-color); color: var(--text-primary); background: transparent; }
+    .btn-accent { background: var(--accent); border: none; color: white; }
+  </style>
+</head>
+<body>
+  <!-- === ORIGINAL NAVBAR (unchanged) === -->
+  <nav class="navbar">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <span class="navbar-brand m-0">
+          <img src="assets/logo.png" alt="Girl in a jacket" width="40" height="35">
+          <strong><span class="text-secondary">Tamedware</span></strong><br>
+          <small style="font-size: 12px;" class="text-secondary">
+            <i>Malware Behavior Research and Development Tool</i>
+          </small>
+        </span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn theme-toggle" id="themeBtn" title="Toggle theme">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-fluid py-3">
+    <div class="main-container" id="splitRoot">
+      <!-- Left Pane: DNA Input -->
+      <div id="leftPane" class="pane rounded-0">
+        <div class="pane-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-dna text-danger"></i>
+            <span class="fw-semibold">DNA Input</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button id="loadSample" class="btn btn-sm btn-outline">Load sample</button>
+            <button id="beautifyBtn" class="btn btn-sm btn-outline">Beautify</button>
+            <button id="clearBtn" class="btn btn-sm btn-outline">Clear</button>
+            <button id="renderBtn" class="btn btn-sm btn-accent"><i class="fa-solid fa-play me-1"></i>Render</button>
+          </div>
+        </div>
+        <div class="pane-body">
+          <div class="help mb-2">Paste exported DNA JSON. Detected entries and stats will render on the right.</div>
+          <textarea id="dnaInput" spellcheck="false" placeholder="{ paste your exported DNA JSON here }"></textarea>
+        </div>
+      </div>
+
+      <!-- Right Pane: Render -->
+      <div id="rightPane" class="pane rounded-0">
+        <div class="pane-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-flask text-danger"></i>
+            <span class="fw-semibold">Render</span>
+          </div>
+          <div class="d-flex gap-2">
+            <span class="pill" id="metaCount">0 entries</span>
+          </div>
+        </div>
+        <div class="pane-body">
+          <div class="row g-3">
+            <!-- GIFs -->
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <span>Behavior DNA</span>
+                  <span class="pill" id="dnaEnergy">idle</span>
+                </div>
+                <div class="card-body">
+                  <div class="dna-wrap">
+                    <span class="dna-legend">Behavior</span>
+                    <img src="assets/dna.gif" alt="dna" width="80" height="160" style="transform:rotate(55deg)">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100">
+                <div class="card-header">Malware</div>
+                <div class="card-body">
+                  <div class="dna-wrap">
+                    <span class="dna-legend">Malware</span>
+                    <img src="assets/virus.gif" alt="virus" width="140" height="140">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Radar -->
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">Attributes Average (Radar)</div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                    <div id="radarEmpty" class="stats-empty position-absolute top-50 start-50 translate-middle w-100">
+                      <i class="fa-regular fa-chart-bar mb-1"></i>
+                      <div>No data yet — click Render.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar -->
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">Family Counts (Bar)</div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                    <div id="barEmpty" class="stats-empty position-absolute top-50 start-50 translate-middle w-100">
+                      <i class="fa-regular fa-square-plus mb-1"></i>
+                      <div>No data yet — click Render.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mermaid (no copy/download buttons) -->
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">Execution Flow (Noise)</div>
+                <div class="card-body">
+                  <div id="mermaidHost" class="mermaid"></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /row -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- === ORIGINAL FOOTER (unchanged) === -->
+  <footer class="footer py-3">
+    <div class="container-fluid d-flex justify-content-between">
+      <small><i class="fa-regular fa-copyright me-1"></i>2025 All Rights Reserved | Hagi - made with
+        <span style="color: red;">&#9829;</span></small>
+      <small>v2.0.0 (public beta)</small>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================
+       Theme init / toggle
+       ========================= */
+    (function initTheme(){
+      const saved = localStorage.getItem('tamedware_theme');
+      if(saved === 'dark'){
+        document.body.dataset.theme = 'dark';
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+      }
+    })();
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const isDark = document.body.dataset.theme === 'dark';
+      document.body.dataset.theme = isDark ? '' : 'dark';
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+      localStorage.setItem('tamedware_theme', isDark ? 'light' : 'dark');
+      applyChartTheme();
+      rerenderMermaid();
+    });
+
+    /* =========================
+       Split two columns
+       ========================= */
+    (function initSplit(){
+      const container = document.querySelector('.main-container');
+      const panes = Array.from(container.querySelectorAll(':scope > .pane'));
+      const gutterSize = 10;
+      const gutterShare = gutterSize * (panes.length - 1) / panes.length;
+      Split(panes, {
+        direction: 'horizontal',
+        sizes: [40, 60],
+        minSize: 260,
+        gutterSize,
+        expandToMin: true,
+        elementStyle: (_dimension, size) => ({ 'flex-basis': `calc(${size}% - ${gutterShare}px)` }),
+        gutterStyle: () => ({ 'flex-basis': `${gutterSize}px` })
+      });
+    })();
+
+    /* =========================
+       Mermaid initialization (render via mermaid.render)
+       ========================= */
+    function currentMermaidTheme(){ return (document.body.dataset.theme === 'dark') ? 'dark' : 'default'; }
+    mermaid.initialize({ startOnLoad: false, theme: currentMermaidTheme() });
+    let lastDiagram = '';
+
+    async function renderMermaid(diagram) {
+      const host = document.getElementById('mermaidHost');
+      if (!diagram || !diagram.trim()) {
+        host.innerHTML = `<pre class="small text-secondary">sequenceDiagram
+participant Tamedware
+participant Host
+participant Network</pre>`;
+        lastDiagram = '';
+        return;
+      }
+      try {
+        const { svg } = await mermaid.render(`mmd-${Date.now()}`, diagram);
+        host.innerHTML = svg;
+        lastDiagram = diagram;
+      } catch (e) {
+        host.innerHTML = `<pre class="text-danger small">Mermaid error: ${e.message}</pre>`;
+      }
+    }
+    function rerenderMermaid(){
+      mermaid.initialize({ startOnLoad: false, theme: currentMermaidTheme() });
+      if (lastDiagram) renderMermaid(lastDiagram);
+      else renderMermaid(`sequenceDiagram
+participant Tamedware
+participant Host
+participant Network`);
+    }
+
+    /* =========================
+       Charts
+       ========================= */
+    const ATTR_KEYS = ["persistence","stealth","obfuscation","hostnoise","networknoise"];
+    const FAM_KEYS  = ["adware","botnet","keylogger","cryptominer","ransomware","rootkit","spyware","trojen","virus","worm"];
+    let radar, bar;
+
+    function cssVar(name){ return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+    function withAlpha(hex, a){
+      if(!/^#([0-9A-F]{6})$/i.test(hex)) return `rgba(220,53,69,${a})`;
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+    function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+    function niceRound(n){ if (n <= 10) return 10; const p = Math.pow(10, Math.floor(Math.log10(n))); const m = Math.ceil(n / p); const steps = [1, 2, 5, 10]; const step = steps.find(s => s >= m) || 10; return step * p; }
+
+    function setupCharts(){
+      const ctxR = document.getElementById('radarChart');
+      const ctxB = document.getElementById('barChart');
+
+      radar = new Chart(ctxR, {
+        type: 'radar',
+        data: {
+          labels: ATTR_KEYS.map(cap),
+          datasets: [{
+            label: 'Average',
+            data: [0,0,0,0,0],
+            backgroundColor: withAlpha(cssVar('--accent'), 0.22),
+            borderColor: cssVar('--accent'),
+            pointBackgroundColor: cssVar('--accent'),
+            borderWidth: 2,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { stepSize: 20, color: cssVar('--text-secondary') },
+              grid: { color: cssVar('--border-color') },
+              angleLines: { color: cssVar('--border-color') },
+              pointLabels: { color: cssVar('--text-primary') }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      bar = new Chart(ctxB, {
+        type: 'bar',
+        data: {
+          labels: FAM_KEYS.map(cap),
+          datasets: [{
+            label: 'Count',
+            data: new Array(FAM_KEYS.length).fill(0),
+            backgroundColor: withAlpha(cssVar('--accent'), 0.22),
+            borderColor: cssVar('--accent'),
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: {
+              ticks: { color: cssVar('--text-secondary'), font: { size: 10 } },
+              grid: { color: cssVar('--border-color') }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: cssVar('--text-secondary') },
+              grid: { color: cssVar('--border-color') }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function applyChartTheme(){
+      if(!radar || !bar) return;
+      radar.data.datasets[0].backgroundColor = withAlpha(cssVar('--accent'), 0.22);
+      radar.data.datasets[0].borderColor = cssVar('--accent');
+      radar.data.datasets[0].pointBackgroundColor = cssVar('--accent');
+      const r = radar.options.scales.r;
+      r.ticks.color = cssVar('--text-secondary');
+      r.grid.color = cssVar('--border-color');
+      r.angleLines.color = cssVar('--border-color');
+      r.pointLabels.color = cssVar('--text-primary');
+      radar.update();
+
+      bar.data.datasets[0].backgroundColor = withAlpha(cssVar('--accent'), 0.22);
+      bar.data.datasets[0].borderColor = cssVar('--accent');
+      bar.options.scales.x.ticks.color = cssVar('--text-secondary');
+      bar.options.scales.x.grid.color = cssVar('--border-color');
+      bar.options.scales.y.ticks.color = cssVar('--text-secondary');
+      bar.options.scales.y.grid.color = cssVar('--border-color');
+      bar.update();
+    }
+
+    /* =========================
+       DNA parsing / stats
+       ========================= */
+    function parseDNA(txt){
+      let obj;
+      try { obj = JSON.parse(txt); } catch(e){ throw new Error('Invalid JSON: ' + e.message); }
+      if (!obj || (!Array.isArray(obj.selection_entries) && !obj.aggregate_totals)) {
+        throw new Error('DNA must include selection_entries or aggregate_totals');
+      }
+      return obj;
+    }
+    function computeStats(dna){
+      const entries = Array.isArray(dna.selection_entries) ? dna.selection_entries : [];
+      const attrsOrder = Array.isArray(dna?.metadata?.attributes_order) ? dna.metadata.attributes_order : ATTR_KEYS;
+      const famOrder   = Array.isArray(dna?.metadata?.families_order)   ? dna.metadata.families_order   : FAM_KEYS;
+
+      const totals = Object.fromEntries(attrsOrder.map(k=>[k,0]));
+      const famCounts = Object.fromEntries(famOrder.map(k=>[k,0]));
+
+      if(entries.length){
+        entries.forEach(ent=>{
+          const a = ent.attribute || {};
+          attrsOrder.forEach(k => totals[k] += parseInt(a[k] || '0', 10));
+          const c = ent.category || {};
+          famOrder.forEach(f => { const v = parseInt(c[f] || '0', 10); if(v>0) famCounts[f] += 1; });
+        });
+      } else if (dna.aggregate_totals){
+        Object.assign(totals, dna.aggregate_totals.attributes || totals);
+        Object.assign(famCounts, dna.aggregate_totals.family_counts || famCounts);
+      }
+
+      const n = entries.length || (dna?.metadata?.total_entries || 1);
+      const avg = attrsOrder.map(k => Math.max(0, Math.min(100, Math.round(totals[k] / n))));
+      return { attrsOrder, famOrder, avg, famCounts, entries };
+    }
+
+    function updateCharts(stats){
+      // Radar
+      radar.data.labels = stats.attrsOrder.map(cap);
+      radar.data.datasets[0].data = stats.avg;
+      document.getElementById('radarEmpty').style.display = stats.avg.some(v=>v>0) ? 'none' : 'block';
+      radar.update();
+
+      // Bar
+      const famData = stats.famOrder.map(k => stats.famCounts[k] || 0);
+      bar.data.labels = stats.famOrder.map(cap);
+      bar.data.datasets[0].data = famData;
+      bar.options.scales.y.suggestedMax = niceRound(Math.max(5, ...famData));
+      document.getElementById('barEmpty').style.display = famData.some(v=>v>0) ? 'none' : 'block';
+      bar.update();
+    }
+
+    function updateEnergy(stats){
+      const energy = stats.avg.reduce((a,b)=>a+b,0);
+      document.getElementById('dnaEnergy').textContent = energy ? `energy ${energy}` : 'idle';
+    }
+
+    function buildMermaid(entries){
+      const lines = [
+        'sequenceDiagram',
+        '  participant Tamedware',
+        '  participant Host',
+        '  participant Network'
+      ];
+      entries.forEach((ent, i)=>{
+        const arrow = (String(ent.noise||'').toLowerCase() === 'host') ? 'Host' : 'Network';
+        const name = String(ent.name||'').replace(/[:<>|#]/g,'-');
+        lines.push(`  Tamedware->>${arrow}: ${i+1}- ${name}`);
+      });
+      return lines.join('\n');
+    }
+
+    /* =========================
+       Buttons
+       ========================= */
+    function setCountLabel(dna){
+      const entries = dna?.selection_entries?.length || (dna?.metadata?.total_entries || 0);
+      document.getElementById('metaCount').textContent = `${entries} entries`;
+    }
+
+    document.getElementById('renderBtn').addEventListener('click', ()=>{
+      const txt = document.getElementById('dnaInput').value.trim();
+      if(!txt) return;
+      try {
+        const dna = parseDNA(txt);
+        setCountLabel(dna);
+        const stats = computeStats(dna);
+        updateCharts(stats);
+        updateEnergy(stats);
+        renderMermaid(buildMermaid(stats.entries || []));
+      } catch(e) {
+        alert(e.message);
+      }
+    });
+
+    document.getElementById('beautifyBtn').addEventListener('click', ()=>{
+      const t = document.getElementById('dnaInput'); if(!t.value.trim()) return;
+      try { t.value = JSON.stringify(JSON.parse(t.value), null, 2); } catch(e){ alert('Beautify failed: '+e.message); }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      document.getElementById('dnaInput').value = '';
+      document.getElementById('metaCount').textContent = '0 entries';
+      updateCharts({ attrsOrder: ATTR_KEYS, famOrder: FAM_KEYS, avg:[0,0,0,0,0], famCounts: Object.fromEntries(FAM_KEYS.map(k=>[k,0])) });
+      document.getElementById('dnaEnergy').textContent = 'idle';
+      rerenderMermaid();
+    });
+
+    // Sample DNA (uses the same structure you provided)
+    const SAMPLE = `{
+  "tamedware_dna_version": "2.7",
+  "generated_at_utc": "2025-08-13T14:31:36.674Z",
+  "selection_entries": [
+    {"instance_id":1,"active":"yes","platform":"windows","reliability":"medium","version":"1.0.0","nativelib":"yes","noise":"host","uuid":"C-92525d20-1343-44b5-9f69-7cbee591528e","name":"Malware - Generic - Change Wallpaper","attribute":{"persistence":"70","stealth":"70","obfuscation":"80","hostnoise":"60","networknoise":"30"},"category":{"adware":"1","botnet":"1","keylogger":"0","cryptominer":"0","ransomware":"1","rootkit":"1","spyware":"1","trojen":"1","virus":"1","worm":"0"}},
+    {"instance_id":2,"active":"yes","platform":"windows","reliability":"low","version":"1.0.0","nativelib":"yes","noise":"host","uuid":"C-bb9baf3f-af05-406a-9945-728c48e23d0a","name":"Atomic - T1560 - Archive Collected Data","attribute":{"persistence":"70","stealth":"60","obfuscation":"80","hostnoise":"50","networknoise":"0"},"category":{"adware":"0","botnet":"0","keylogger":"0","cryptominer":"0","ransomware":"1","rootkit":"0","spyware":"0","trojen":"1","virus":"1","worm":"1"}},
+    {"instance_id":3,"active":"yes","platform":"windows","reliability":"low","version":"1.0.0","nativelib":"yes","noise":"host","uuid":"C-6b8ce4c2-3fe6-4e55-bbe7-b847874509f9","name":"Atomic - T1529 - System Shutdown/Reboot","attribute":{"persistence":"50","stealth":"80","obfuscation":"70","hostnoise":"90","networknoise":"0"},"category":{"adware":"0","botnet":"0","keylogger":"0","cryptominer":"0","ransomware":"0","rootkit":"0","spyware":"0","trojen":"1","virus":"1","worm":"1"}},
+    {"instance_id":4,"active":"yes","platform":"windows","reliability":"medium","version":"1.0.0","nativelib":"yes","noise":"host","uuid":"C-ea549fa6-013d-4f37-89ad-626e3fed6ee0","name":"Micro - Encryption Key - Generate Key","attribute":{"persistence":"30","stealth":"70","obfuscation":"80","hostnoise":"30","networknoise":"30"},"category":{"adware":"0","botnet":"1","keylogger":"0","cryptominer":"0","ransomware":"1","rootkit":"0","spyware":"1","trojen":"1","virus":"0","worm":"0"}},
+    {"instance_id":5,"active":"yes","platform":"windows","reliability":"low","version":"1.0.0","nativelib":"yes","noise":"host","uuid":"C-dc4e6b28-9247-4d3f-a195-b74474650b7e","name":"Atomic - T1140 - Deobfuscate/Decode Files or Information","attribute":{"persistence":"70","stealth":"90","obfuscation":"90","hostnoise":"60","networknoise":"0"},"category":{"adware":"0","botnet":"0","keylogger":"0","cryptominer":"0","ransomware":"0","rootkit":"0","spyware":"0","trojen":"1","virus":"1","worm":"1"}},
+    {"instance_id":6,"active":"yes","platform":"windows","reliability":"low","version":"1.0.0","nativelib":"yes","noise":"network","uuid":"C-bc8fb6fd-9a4b-4207-8191-190de352eaff","name":"Atomic - T1041 - Exfiltration Over C2 Channel","attribute":{"persistence":"50","stealth":"80","obfuscation":"80","hostnoise":"60","networknoise":"90"},"category":{"adware":"0","botnet":"1","keylogger":"0","cryptominer":"0","ransomware":"0","rootkit":"0","spyware":"1","trojen":"1","virus":"0","worm":"1"}}
+  ],
+  "metadata": { "total_entries": 6,
+    "attributes_order":["persistence","stealth","obfuscation","hostnoise","networknoise"],
+    "families_order":["adware","botnet","keylogger","cryptominer","ransomware","rootkit","spyware","trojen","virus","worm"] }
+}`;
+    document.getElementById('loadSample').addEventListener('click', ()=>{
+      document.getElementById('dnaInput').value = SAMPLE;
+    });
+
+    // Init charts and initial mermaid
+    setupCharts();
+    applyChartTheme();
+    rerenderMermaid();
+  </script>
+</body>
+</html>

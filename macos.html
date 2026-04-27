@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tamedware – MacOS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <!-- Your data file must define: const formatData = {...} -->
+    <script src="data/macos.js"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --card-bg: #ffffff;
+            --header-bg: #e9ecef;
+            --accent: #dc3545;
+            --success: #198754;
+            --danger: #dc3545;
+            --muted: #adb5bd;
+            --nav-h: 64px;
+            --footer-h: 60px;
+            --accordion-bg: var(--card-bg);
+            --accordion-body-bg: var(--bg-secondary);
+            --accordion-border: var(--border-color);
+            --accordion-active-bg: rgba(220, 53, 69, .06);
+            --accordion-active-color: var(--text-primary);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --text-primary: #f0f6fc;
+            --text-secondary: #7d8590;
+            --border-color: #30363d;
+            --card-bg: #21262d;
+            --header-bg: #161b22;
+            --accent: #f25f5c;
+            --success: #238636;
+            --danger: #f85149;
+            --muted: #6b7280;
+            --accordion-bg: var(--card-bg);
+            --accordion-body-bg: #171b22;
+            --accordion-border: var(--border-color);
+            --accordion-active-bg: rgba(242, 95, 92, .12);
+            --accordion-active-color: var(--text-primary);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all .2s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .navbar {
+            background: var(--bg-secondary) !important;
+            border-bottom: 1px solid var(--border-color);
+            min-height: var(--nav-h)
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-primary)
+        }
+
+        .pill {
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: 999px;
+            padding: .2rem .6rem;
+            font-size: .75rem;
+            display: inline-block;
+            margin: .1rem
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: row;
+            gap: 0;
+            height: calc(100vh - var(--nav-h) - var(--footer-h) - 24px);
+            width: 100%
+        }
+
+        .main-container>.column {
+            flex: 0 0 auto;
+            min-width: 220px;
+            min-height: 0;
+            overflow: hidden
+        }
+
+        .gutter {
+            flex: 0 0 auto;
+            background: var(--border-color);
+            position: relative
+        }
+
+        .gutter.gutter-horizontal {
+            cursor: col-resize
+        }
+
+        .gutter.gutter-horizontal::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, .12)
+        }
+
+        [data-theme="dark"] .gutter.gutter-horizontal::after {
+            background: rgba(255, 255, 255, .12)
+        }
+
+        .column {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0
+        }
+
+        .column-header {
+            background: var(--header-bg);
+            padding: .8rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            color: var(--text-primary)
+        }
+
+        .column-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: .5rem
+        }
+
+        .search-input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary)
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary)
+        }
+
+        .accordion-button {
+            background: var(--accordion-bg);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--accordion-border)
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: var(--accordion-active-bg);
+            color: var(--accordion-active-color);
+            box-shadow: none
+        }
+
+        .accordion-item {
+            background: var(--accordion-bg);
+            border-bottom: 1px solid var(--accordion-border)
+        }
+
+        .accordion-body {
+            background: var(--accordion-body-bg);
+            color: var(--text-primary);
+            border-top: 1px solid var(--accordion-border)
+        }
+
+        [data-theme="dark"] .accordion-button small {
+            color: var(--text-primary) !important
+        }
+
+        .list-group-item {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-color: var(--border-color)
+        }
+
+        .badge.bg-body-tertiary {
+            background: var(--bg-secondary) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color) !important
+        }
+
+        .stats-card.card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color)
+        }
+
+        .card-header {
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary)
+        }
+
+        .chart-container {
+            height: 240px
+        }
+
+        .stats-empty {
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: .9rem
+        }
+
+        .stats-empty i {
+            opacity: .7
+        }
+
+        /* Resizable colorful DNA display */
+        .dna-output-display {
+            width: 100%;
+            min-height: 160px;
+            height: 160px;
+            background: linear-gradient(135deg,
+                    rgba(220, 53, 69, 0.05) 0%,
+                    rgba(75, 192, 192, 0.05) 25%,
+                    rgba(255, 206, 86, 0.05) 50%,
+                    rgba(153, 102, 255, 0.05) 75%,
+                    rgba(255, 99, 132, 0.05) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: .6rem;
+            font-size: .75rem;
+            font-family: 'Courier New', monospace;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            position: relative;
+            resize: vertical;
+            cursor: text;
+            user-select: text;
+        }
+
+        [data-theme="dark"] .dna-output-display {
+            background: linear-gradient(135deg,
+                    rgba(242, 95, 92, 0.08) 0%,
+                    rgba(75, 192, 192, 0.08) 25%,
+                    rgba(255, 206, 86, 0.08) 50%,
+                    rgba(153, 102, 255, 0.08) 75%,
+                    rgba(255, 99, 132, 0.08) 100%);
+        }
+
+        .dna-output-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dnaPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(220,53,69,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23dnaPattern)"/></svg>');
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .dna-key {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .dna-string {
+            color: #27ae60;
+        }
+
+        .dna-number {
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .dna-boolean {
+            color: #9b59b6;
+            font-weight: bold;
+        }
+
+        .dna-null {
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .dna-bracket {
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .dna-comma {
+            color: #34495e;
+        }
+
+        .dna-uuid {
+            color: #e67e22;
+            text-decoration: underline;
+        }
+
+        .dna-timestamp {
+            color: #16a085;
+            font-style: italic;
+        }
+
+        .dna-version {
+            color: #8e44ad;
+            font-weight: bold;
+            background: rgba(142, 68, 173, 0.1);
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+
+        /* Dark theme adjustments */
+        [data-theme="dark"] .dna-key {
+            color: #ff6b6b;
+        }
+
+        [data-theme="dark"] .dna-string {
+            color: #51cf66;
+        }
+
+        [data-theme="dark"] .dna-number {
+            color: #74c0fc;
+        }
+
+        [data-theme="dark"] .dna-boolean {
+            color: #d0bfff;
+        }
+
+        [data-theme="dark"] .dna-null {
+            color: #adb5bd;
+        }
+
+        [data-theme="dark"] .dna-bracket {
+            color: #ffd43b;
+        }
+
+        [data-theme="dark"] .dna-uuid {
+            color: #ffa94d;
+        }
+
+        [data-theme="dark"] .dna-timestamp {
+            color: #3bc9db;
+        }
+
+        [data-theme="dark"] .dna-version {
+            color: #da77f2;
+            background: rgba(218, 119, 242, 0.1);
+        }
+
+        .footer {
+            margin-top: auto;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            min-height: var(--footer-h);
+            display: flex;
+            align-items: center
+        }
+
+        .selected-card .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--header-bg);
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            cursor: grab;
+            user-select: none
+        }
+
+        .selected-card .card-header:active {
+            cursor: grabbing
+        }
+
+        .selected-card .card-body {
+            background: var(--card-bg);
+            color: var(--text-primary)
+        }
+
+        .remove-btn {
+            background: var(--danger);
+            border: none;
+            color: #fff;
+            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            cursor: pointer
+        }
+
+        .form-text {
+            color: var(--text-secondary)
+        }
+
+        .category-pill {
+            background: linear-gradient(135deg, var(--accent), #a61e2b);
+            color: #fff;
+            border: none
+        }
+
+        .family-pill {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color)
+        }
+
+        .family-pill.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent)
+        }
+
+        .add-btn {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            border-radius: 6px;
+            padding: .25rem .6rem;
+            font-size: .8rem
+        }
+
+        .dna-wrap {
+            height: 180px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(220, 53, 69, .06), transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .dna-legend {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: .7rem;
+            color: var(--text-secondary)
+        }
+
+        .dna-wrap svg {
+            width: 95%;
+            height: 160px;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .12))
+        }
+
+        .helix {
+            fill: none;
+            stroke: var(--muted);
+            stroke-width: 2
+        }
+
+        .bead {
+            r: 4
+        }
+
+        .bead.l {
+            fill: var(--accent)
+        }
+
+        .bead.r {
+            fill: #a61e2b
+        }
+
+        .form-label-sm {
+            font-size: .8rem
+        }
+
+        .mermaid {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <span class="navbar-brand m-0">
+                    <img src="assets/logo.png" alt="logo" width="40" height="35">
+                    <strong><span class="text-secondary">Tamedware</span></strong><br>
+                    <small style="font-size:12px" class="text-secondary"><i>Malware Behavior Research and Development
+                            Tool</i></small>
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="malware_database.html" target="_blank" class="btn btn-outline-danger" title="Malware Search">
+                    <i class="fa-solid fa-database"></i> Malware Database
+                </a>
+                <button class="btn theme-toggle" id="themeBtn" title="Toggle theme">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-3">
+
+        <div class="main-container">
+            <!-- Column 1 -->
+            <div class="column border border-secondary rounded-0">
+                <div class="column-header">
+                    <div>
+                        <div class="fw-bold"><i class="fa-solid fa-list me-2"></i>All Behaviors</div>
+                        <small class="text-secondary">Expand an item to view full details</small>
+                    </div>
+                    <span class="pill"><span id="totalCount">0</span> total</span>
+                </div>
+                <div class="p-3 border-bottom">
+                    <div class="border m-3 p-4 rounded border-secondary">
+                        <div class="d-flex justify-content-center">
+                            <h3 class="mt-4 mb-4"><i class="fa-solid fa-magnifying-glass"></i> BeFinder</h3>
+                        </div>
+                        <div class="text-center mb-3">
+                            <small>Try searching for behavior names like "File Operation", "Communication", etc.</small>
+                            <hr>
+                        </div>
+                        <div class="input-group mb-4">
+                            <span class="input-group-text"><i class="fa-solid fa-search"></i></span>
+                            <input id="searchInput" class="form-control search-input"
+                                placeholder="Search name, id, description, tags..." />
+                            <button class="btn btn-outline-secondary" id="clearSearch" title="Clear search">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" id="randomizeBtn" title="Add a random behavior">
+                                <i class="fa-solid fa-shuffle"></i> Randomize
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="column-body">
+                    <div class="accordion accordion-flush" id="searchAccordion"></div>
+                </div>
+            </div>
+
+            <!-- Column 2 -->
+            <div class="column selected-column border border-secondary rounded-0">
+                <div class="column-header">
+                    <div>
+                        <div class="fw-bold"><i class="fa-solid fa-check-circle me-2"></i>Selected</div>
+                        <small class="text-secondary">Drag by the header to reorder</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="pill"><span id="selectedCount">0</span> entries</span>
+                        <button class="btn btn-sm btn-outline-danger" id="clearAll"><i
+                                class="fa-solid fa-eraser me-1"></i>Clear</button>
+                    </div>
+                </div>
+                <div class="column-body" id="selectedColumn">
+                    <div class="text-center text-secondary p-4" id="emptyState">
+                        <i class="fa-solid fa-mouse-pointer fa-2x mb-2"></i>
+                        <div>Click "Add" on any behavior to append a card with its details.</div>
+                        <hr>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 3 -->
+            <div class="column stats-column border border-secondary rounded-0">
+                <div class="column-header">
+                    <div>
+                        <div class="fw-bold"><i class="fa-solid fa-chart-bar me-2"></i>Analytics</div>
+                        <small class="text-secondary">Summed family counts & average attributes</small>
+                    </div>
+                </div>
+                <div class="column-body d-flex flex-column gap-3">
+                    <div class="card stats-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>DNA Simulation</span>
+                            <span class="pill" id="dnaEnergy">idle</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="container text-center">
+                                <div class="row align-items-end">
+                                    <div class="col">
+                                        <div class="dna-wrap">
+                                            <span class="dna-legend">Behavior</span>
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <img src="assets/dna.gif" alt="" height="150" width="70"
+                                                    style="transform: rotate(55deg);">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="dna-wrap">
+                                            <span class="dna-legend">Malware</span>
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <img src="assets/virus.gif" alt="" height="120" width="120">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card stats-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>DNA Export</span>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary" id="copyJson" title="Copy JSON"><i
+                                        class="fa-regular fa-copy"></i></button>
+                                <button class="btn btn-sm btn-outline-secondary" id="downloadJson" title="Download"><i
+                                        class="fa-solid fa-download"></i></button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="dna-output-display" id="dnaOutput">
+                                <div style="text-align: center; color: var(--text-secondary); padding: 40px 0;">
+                                    <i class="fa-solid fa-dna fa-2x mb-2" style="opacity: 0.5;"></i>
+                                    <div>Selections will appear here as colorful DNA...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card stats-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Attributes Average (Radar)</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container position-relative">
+                                <canvas id="categoryChart"></canvas>
+                                <div id="categoriesEmpty"
+                                    class="stats-empty position-absolute top-50 start-50 translate-middle w-100">
+                                    <i class="fa-regular fa-chart-bar mb-1"></i>
+                                    <div>No selection yet — pick behaviors to see attribute averages.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card stats-card">
+                        <div class="card-header">Family Counts (Bar)</div>
+                        <div class="card-body">
+                            <div class="chart-container position-relative">
+                                <canvas id="familyChart"></canvas>
+                                <div id="familiesEmpty"
+                                    class="stats-empty position-absolute top-50 start-50 translate-middle w-100">
+                                    <i class="fa-regular fa-square-plus mb-1"></i>
+                                    <div>Add behaviors to light up related families.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Sequence Diagram Card -->
+                    <div class="card stats-card">
+                        <div class="card-header">Execution Flow (Noise)</div>
+                        <div class="card-body">
+                            <div id="mermaidHost" class="mermaid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer py-3">
+        <div class="container-fluid d-flex justify-content-between">
+            <small><i class="fa-regular fa-copyright me-1"></i>2025 All Rights Reserved | Hagi - made with <span
+                    style="color:red">&#9829;</span></small>
+            <small>v2.0.0 (public beta)</small>
+        </div>
+    </footer>
+
+    <!-- JS libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/split.js@1.6.5/dist/split.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <script>
+        // ===== Data & constants =====
+        const dataList = Object.values(formatData || {});
+        const ATTRIBUTE_KEYS = ["persistence", "stealth", "obfuscation", "hostnoise", "networknoise"];
+        const FAMILY_KEYS = ["adware", "botnet", "keylogger", "cryptominer", "ransomware", "rootkit", "spyware", "trojen", "virus", "worm"];
+
+        // Each selected entry holds: { instanceId, uuid, fields: { [fieldId]: value } }
+        let filtered = [...dataList];
+        let selectedEntries = [];
+        let instanceSeq = 1;
+
+        let categoryChart, familyChart;
+        let sortable = null;
+        let lastDiagram = '';
+
+        // JSON syntax highlighting function
+        function colorizeJSON(json) {
+            if (!json) return '<div style="text-align: center; color: var(--text-secondary); padding: 40px 0;"><i class="fa-solid fa-dna fa-2x mb-2" style="opacity: 0.5;"></i><div>Selections will appear here as colorful DNA...</div></div>';
+
+            return json
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                    let cls = 'dna-number';
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            cls = 'dna-key';
+                        } else {
+                            cls = 'dna-string';
+                            // Special cases for UUIDs and timestamps
+                            if (match.includes('-') && match.length > 20) {
+                                cls = 'dna-uuid';
+                            } else if (match.includes('T') && match.includes(':')) {
+                                cls = 'dna-timestamp';
+                            } else if (match.includes('tamedware_dna_version')) {
+                                cls = 'dna-version';
+                            }
+                        }
+                    } else if (/true|false/.test(match)) {
+                        cls = 'dna-boolean';
+                    } else if (/null/.test(match)) {
+                        cls = 'dna-null';
+                    }
+                    return '<span class="' + cls + '">' + match + '</span>';
+                })
+                .replace(/([{}])/g, '<span class="dna-bracket">$1</span>')
+                .replace(/([[\\]])/g, '<span class="dna-bracket">$1</span>')
+                .replace(/(,)/g, '<span class="dna-comma">$1</span>');
+        }
+
+        // Mermaid functions
+        function currentMermaidTheme() { return (document.body.dataset.theme === 'dark') ? 'dark' : 'default'; }
+
+        async function renderMermaid(diagram) {
+            const host = document.getElementById('mermaidHost');
+            if (!diagram || !diagram.trim()) {
+                host.innerHTML = `<pre class="small text-secondary">sequenceDiagram
+participant Tamedware
+participant Host
+participant Network</pre>`;
+                lastDiagram = '';
+                return;
+            }
+            try {
+                const { svg } = await mermaid.render(`mmd-${Date.now()}`, diagram);
+                host.innerHTML = svg;
+                lastDiagram = diagram;
+            } catch (e) {
+                host.innerHTML = `<pre class="text-danger small">Mermaid error: ${e.message}</pre>`;
+            }
+        }
+
+        function rerenderMermaid() {
+            mermaid.initialize({ startOnLoad: false, theme: currentMermaidTheme() });
+            if (lastDiagram) renderMermaid(lastDiagram);
+            else renderMermaid(`sequenceDiagram
+participant Tamedware
+participant Host
+participant Network`);
+        }
+
+        function buildMermaid(entries) {
+            const lines = [
+                'sequenceDiagram',
+                '  participant Tamedware',
+                '  participant Host',
+                '  participant Network'
+            ];
+            entries.forEach((ent, i) => {
+                const b = dataList.find(x => x.uuid === ent.uuid);
+                if (!b) return;
+                const arrow = (String(b.noise || '').toLowerCase() === 'network') ? 'Network' : 'Host';
+                const name = String(b.name || '').replace(/[:<>|#]/g, '-');
+                lines.push(`  Tamedware->>${arrow}: ${i + 1}- ${name}`);
+            });
+            return lines.join('\n');
+        }
+
+        // ===== Init =====
+        document.addEventListener('DOMContentLoaded', init);
+        function init() {
+            // Theme
+            const savedTheme = localStorage.getItem('tamedware_theme');
+            if (savedTheme === 'dark') {
+                document.body.dataset.theme = 'dark';
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+            }
+            document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+
+            // Initialize Mermaid
+            mermaid.initialize({ startOnLoad: false, theme: currentMermaidTheme() });
+
+            // Split panes
+            initSplitColumns();
+
+            // Controls
+            qs('#searchInput').addEventListener('input', debounce(handleSearch, 200));
+            qs('#clearSearch').addEventListener('click', clearSearch);
+            qs('#randomizeBtn').addEventListener('click', addRandomEntry);
+            qs('#clearAll').addEventListener('click', () => window.location.reload());
+            qs('#copyJson').addEventListener('click', copyDNA);
+            qs('#downloadJson').addEventListener('click', downloadDNA);
+
+            // Event delegation: update instance fields live
+            qs('#selectedColumn').addEventListener('input', (e) => {
+                const inp = e.target.closest('input[data-field-id]');
+                if (!inp) return;
+                const card = e.target.closest('.selected-card');
+                if (!card) return;
+                const instanceId = parseInt(card.getAttribute('data-instance'), 10);
+                const fieldId = inp.getAttribute('data-field-id');
+                const ent = selectedEntries.find(x => x.instanceId === instanceId);
+                if (!ent) return;
+                if (!ent.fields) ent.fields = {};
+                ent.fields[fieldId] = inp.value;
+                updateStats(); // reflect changes in DNA export
+            });
+
+            setupCharts();
+            applyChartTheme();
+            renderBehaviorsAccordion();
+            renderSelected();
+            updateCounts();
+            updateStats(true);
+            rerenderMermaid();
+
+            // Popovers (if any are used)
+            [...document.querySelectorAll('[data-bs-toggle="popover"]')].forEach(el => new bootstrap.Popover(el));
+        }
+
+        function initSplitColumns() {
+            const container = qsa('.main-container > .column');
+            Split(container, {
+                direction: 'horizontal', sizes: [33.34, 33.33, 33.33], minSize: 220, gutterSize: 10, expandToMin: true,
+                elementStyle: (_dim, size) => ({ 'flex-basis': `calc(${size}% - ${10 * (container.length - 1) / container.length}px)` }),
+                gutterStyle: () => ({ 'flex-basis': '10px' })
+            });
+        }
+
+        // ===== Left: Behaviors accordion =====
+        function renderBehaviorsAccordion() {
+            const acc = qs('#searchAccordion');
+            acc.innerHTML = '';
+            if (filtered.length === 0) {
+                acc.innerHTML = `<div class="p-2"><small><strong>No results.</strong> Try "file", "connection", etc.</small></div>`;
+                return;
+            }
+            filtered.forEach((b, idx) => {
+                const headingId = `heading-${idx + 1}`, collapseId = `collapse-${idx + 1}`;
+                const count = selectedEntries.filter(e => e.uuid === b.uuid).length;
+                const active = (b.active || '').toString().toLowerCase() === 'yes';
+                const reliable = (b.reliability || '').toLowerCase();
+                const native = (b.nativelib || '').toLowerCase() === 'yes';
+
+                const relBadge =
+                    reliable === 'low' ? `<span class="badge text-danger-emphasis bg-danger-subtle border border-danger-subtle">reliability:low</span>` :
+                        reliable === 'medium' ? `<span class="badge text-warning-emphasis bg-warning-subtle border border-warning-subtle">reliability:medium</span>` :
+                            `<span class="badge text-success-emphasis bg-success-subtle border border-success-subtle">reliability:high</span>`;
+
+                const nativeBadge = native
+                    ? `<span class="badge text-success-emphasis bg-success-subtle border border-success-subtle">nativelib:yes</span>`
+                    : `<span class="badge text-warning-emphasis bg-warning-subtle border border-warning-subtle">nativelib:no</span>`;
+
+                const deprecatedBadge = active ? '' : `<span class="badge text-danger-emphasis bg-danger-subtle border border-danger-subtle">deprecated</span>`;
+
+                const typeIcon =
+                    b.type === 'helper' ? 'fa-brands fa-yelp' :
+                        b.type === 'sample' ? 'fa-solid fa-virus-covid' :
+                            b.type === 'micro' ? 'fa-solid fa-viruses' :
+                                b.type === 'malware' ? 'fa-solid fa-bacteria' :
+                                    b.type === 'lolbin' ? 'fa-solid fa-gear' : 'fa-solid fa-atom';
+
+                const familiesRow = FAMILY_KEYS.map(k => {
+                    const on = parseInt(b.category?.[k] || '0', 10) ? 'active' : '';
+                    return `<span class="badge bg-body-tertiary me-1 ${on ? 'text-danger-emphasis bg-danger-subtle border-danger-subtle' : ''}">${k}${on ? ':1' : ''}</span>`;
+                }).join('');
+
+                const attributesGrid = ATTRIBUTE_KEYS
+                    .filter(k => parseInt(b.attribute?.[k] || '0', 10) > 0)
+                    .map(k => `<span class="pill category-pill me-1 mb-1">${cap(k)}: ${parseInt(b.attribute[k], 10)}</span>`).join('');
+
+                const fieldsHtml = b.fields && b.fields.length
+                    ? b.fields.map(f => `<small><strong>${esc(f.label)}:</strong> ${esc(f.description || '')}</small>`).join('<br>')
+                    : `<small>No input required.</small>`;
+
+                const tagsHtml = (b.tags || []).map(t => `<span class="badge text-info-emphasis bg-info-subtle border border-info-subtle me-1 mb-1">${esc(t)}</span>`).join('');
+
+                const nestedIdBase = b.id.replace(/[^a-zA-Z0-9_-]/g, '') + '-' + (idx + 1);
+                const nestedAcc = `
+          <div class="accordion accordion-flush" id="acc-${nestedIdBase}">
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cat-${nestedIdBase}">
+                  <i class="fa-solid fa-chart-simple text-warning me-1"></i> Malware Category Matches
+                </button>
+              </h2>
+              <div id="cat-${nestedIdBase}" class="accordion-collapse collapse" data-bs-parent="#acc-${nestedIdBase}">
+                <ul class="list-group list-group-flush">
+                  ${(b.categorydetails || []).map(c => `<li class="list-group-item"><small><span class="text-warning me-1">•</span>${esc(c)}</small></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#attr-${nestedIdBase}">
+                  <i class="fa-solid fa-star-half-stroke text-info me-1"></i> Malware Attribute Scores
+                </button>
+              </h2>
+              <div id="attr-${nestedIdBase}" class="accordion-collapse collapse" data-bs-parent="#acc-${nestedIdBase}">
+                <ul class="list-group list-group-flush">
+                  ${(b.attributedetails || []).map(a => `<li class="list-group-item"><small><span class="text-info me-1">•</span>${esc(a)}</small></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>`;
+
+                const item = document.createElement('div');
+                item.className = 'accordion-item';
+                item.innerHTML = `
+          <h2 class="accordion-header" id="${headingId}">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+              <i class="fa-solid fa-flask text-danger me-2"></i>
+              <small style="color:inherit"><strong>${idx + 1}</strong> - ${esc(b.name)}</small>
+              ${count ? `<span class="badge bg-danger-subtle text-danger-emphasis ms-2">×${count}</span>` : ''}
+            </button>
+          </h2>
+          <div id="${collapseId}" class="accordion-collapse collapse" data-bs-parent="#searchAccordion">
+            <div class="accordion-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div><small><u>ID:</u> ${esc(b.id)}</small></div>
+                <button class="btn btn-outline-secondary ${active ? 'text-light' : 'text-secondary'} btn-sm add-btn" type="button">
+                  <i class="fa-solid fa-circle-plus"></i> Add
+                </button>
+              </div>
+              <hr class="mx-1">
+              <div>
+                <p><small><u>Description:</u></small></p>
+                <p class="mb-2">
+                  <span class="text-danger-emphasis me-1"><i class="${typeIcon}"></i></span>
+                  <small><strong>${esc(b.name)} (${esc(b.id)})</strong> - ${esc(b.description || '')}</small>
+                </p>
+                <div class="mb-2">${tagsHtml} ${nativeBadge} ${deprecatedBadge} ${relBadge}</div>
+                <div class="mb-2">
+                  <span class="badge bg-body-tertiary me-1">UUID: ${esc(b.uuid)}</span>
+                  <span class="badge bg-body-tertiary me-1">Platform: ${esc(b.platform)}</span>
+                  <span class="badge bg-body-tertiary me-1">Noise: ${esc(b.noise)}</span>
+                  <span class="badge bg-body-tertiary me-1">Version: ${esc(b.version)}</span>
+                  <span class="badge bg-body-tertiary me-1">Type: ${esc(b.type || '')}</span>
+                </div>
+              </div>
+              <hr class="mx-1">
+              <div>
+                <p class="mb-1"><small><u>Inputs:</u></small></p>
+                ${fieldsHtml}
+              </div>
+              <hr class="mx-1">
+              <div class="mb-2">
+                <p class="mb-1"><small><u>Attributes:</u></small></p>
+                ${attributesGrid || '<small>None.</small>'}
+              </div>
+              <div class="mb-2">
+                <p class="mb-1"><small><u>Families:</u></small></p>
+                ${familiesRow}
+              </div>
+              ${nestedAcc}
+              <hr class="mx-1">
+              <div class="text-center"><small>• Version ${esc(b.version)} •</small></div>
+            </div>
+          </div>`;
+                item.querySelector('.add-btn').addEventListener('click', (ev) => { ev.stopPropagation(); addEntry(b.uuid); });
+                acc.appendChild(item);
+            });
+        }
+
+        // ===== Middle: Selected list (editable fields) =====
+        function renderSelected() {
+            const container = qs('#selectedColumn');
+            const empty = qs('#emptyState');
+            if (selectedEntries.length === 0) {
+                container.innerHTML = '';
+                container.appendChild(empty);
+                destroySortable();
+                return;
+            }
+            container.innerHTML = '';
+            selectedEntries.forEach(ent => {
+                const b = dataList.find(x => x.uuid === ent.uuid);
+                if (!b) return;
+
+                const accId = `sel-acc-${ent.instanceId}`;
+                const collapseId = `sel-collapse-${ent.instanceId}`;
+
+                const card = document.createElement('div');
+                card.className = 'card selected-card mb-2 border border-secondary rounded-0';
+                card.setAttribute('data-instance', String(ent.instanceId));
+                card.innerHTML = `
+          <div class="card-header rounded-0">
+            <div class="d-flex flex-column">
+              <span class="fw-semibold">${esc(b.name)}</span>
+              <small class="text-secondary">${esc(b.id)} • ${esc(b.platform)} • entry #${ent.instanceId}</small>
+            </div>
+            <button class="remove-btn" title="Remove this entry"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <div class="card-body">
+            <p class="mb-3"><small>${esc(b.description || 'No description.')}</small></p>
+            <div class="accordion" id="${accId}">
+              <div class="accordion-item border border-secondary rounded-0">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
+                    <i class="fa-solid fa-caret-down me-2"></i> Edit fields
+                  </button>
+                </h2>
+                <div id="${collapseId}" class="accordion-collapse collapse" data-bs-parent="#${accId}">
+                  <div class="accordion-body">${renderEditableFields(b, ent)}</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+                card.querySelector('.remove-btn').addEventListener('click', () => removeEntry(ent.instanceId));
+                container.appendChild(card);
+            });
+
+            ensureSortable();
+        }
+
+        function renderEditableFields(behavior, entry) {
+            if (!behavior.fields || !behavior.fields.length) {
+                return `<small class="text-secondary">No input required.</small>`;
+            }
+            if (!entry.fields) entry.fields = {};
+            // Initialize fields (value -> placeholder -> '')
+            behavior.fields.forEach(f => {
+                if (entry.fields[f.id] === undefined) {
+                    const defVal = firstNonEmpty(behaviorValue(f), f.placeholder, '');
+                    entry.fields[f.id] = defVal;
+                }
+            });
+
+            // Build pure HTML; input events handled by delegation on #selectedColumn
+            return `<form>
+        ${behavior.fields.map(f => `
+          <div class="mb-3">
+            <label class="form-label form-label-sm"><small><strong>${esc(f.label || f.id || 'Field')}</strong></small></label>
+            <input type="text" class="form-control form-control-sm"
+                   data-field-id="${esc(f.id)}"
+                   placeholder="${esc(f.placeholder ?? '')}"
+                   value="${esc(entry.fields[f.id] ?? '')}">
+            <div class="form-text">${esc(f.description || '')}</div>
+          </div>
+        `).join('')}
+      </form>`;
+        }
+
+        // Prefer explicit field.value when present (can be empty string), else undefined
+        function behaviorValue(fieldObj) {
+            return fieldObj.hasOwnProperty('value') ? fieldObj.value : undefined;
+        }
+        const firstNonEmpty = (...vals) => {
+            for (const v of vals) { if (v !== undefined && v !== null && String(v).length > 0) return v; }
+            return '';
+        };
+
+        // ===== Sortable binding =====
+        function ensureSortable() {
+            const el = qs('#selectedColumn');
+            destroySortable();
+            if (!el.querySelector('.selected-card')) return;
+
+            if (typeof Sortable === 'undefined') {
+                console.warn('SortableJS not loaded.');
+                return;
+            }
+
+            sortable = new Sortable(el, {
+                animation: 150,
+                handle: '.card-header',
+                draggable: '.selected-card',
+                ghostClass: 'bg-opacity-25',
+                forceFallback: true,
+                fallbackOnBody: true,
+                swapThreshold: 0.65,
+                onEnd() {
+                    const orderIds = [...el.querySelectorAll('.selected-card')]
+                        .map(node => parseInt(node.getAttribute('data-instance'), 10));
+                    const mapById = new Map(selectedEntries.map(e => [e.instanceId, e]));
+                    selectedEntries = orderIds.map(id => mapById.get(id)).filter(Boolean);
+                    updateCounts();
+                    updateStats();
+                }
+            });
+        }
+        function destroySortable() {
+            if (sortable) {
+                try { sortable.destroy(); } catch (e) { }
+                sortable = null;
+            }
+        }
+
+        // ===== Selection ops =====
+        function addEntry(uuid) {
+            const b = dataList.find(x => x.uuid === uuid);
+            const nextId = instanceSeq++;
+            const initFields = {};
+            (b.fields || []).forEach(f => {
+                initFields[f.id] = firstNonEmpty(behaviorValue(f), f.placeholder, '');
+            });
+            selectedEntries.push({ instanceId: nextId, uuid, fields: initFields });
+            updateUI();
+        }
+        function removeEntry(instanceId) {
+            selectedEntries = selectedEntries.filter(e => e.instanceId !== instanceId);
+            updateUI();
+        }
+
+        // ===== Search =====
+        function handleSearch(e) {
+            const q = e.target.value.toLowerCase().trim();
+            if (!q) { filtered = [...dataList]; renderBehaviorsAccordion(); updateCounts(); return; }
+            filtered = dataList.filter(b => {
+                const hay = `
+          ${b.name} ${b.description} ${b.id} ${b.uuid} ${b.platform} ${b.type}
+          ${(b.tags || []).join(' ')}
+          ${ATTRIBUTE_KEYS.map(k => b.attribute?.[k] || '').join(' ')}
+          ${FAMILY_KEYS.map(k => b.category?.[k] || '').join(' ')}
+        `.toLowerCase();
+                return hay.includes(q);
+            });
+            renderBehaviorsAccordion();
+            updateCounts();
+        }
+        function clearSearch() {
+            const si = qs('#searchInput');
+            si.value = '';
+            filtered = [...dataList];
+            renderBehaviorsAccordion();
+            updateCounts();
+        }
+
+        // ===== Charts =====
+        function cssVar(name) { return getComputedStyle(document.body).getPropertyValue(name).trim(); }
+        function withAlpha(hex, a) {
+            if (!/^#([0-9A-F]{6})$/i.test(hex)) return `rgba(220,53,69,${a})`;
+            const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r},${g},${b},${a})`;
+        }
+
+        function setupCharts() {
+            const categoryCtx = qs('#categoryChart');
+            const familyCtx = qs('#familyChart');
+
+            categoryChart = new Chart(categoryCtx, {
+                type: 'radar',
+                data: {
+                    labels: ATTRIBUTE_KEYS.map(cap),
+                    datasets: [{
+                        label: 'Average',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: withAlpha(cssVar('--accent'), 0.22),
+                        borderColor: cssVar('--accent'),
+                        pointBackgroundColor: cssVar('--accent'),
+                        borderWidth: 2,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { stepSize: 20, color: cssVar('--text-secondary') },
+                            grid: { color: cssVar('--border-color') },
+                            angleLines: { color: cssVar('--border-color') },
+                            pointLabels: { color: cssVar('--text-primary') }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            familyChart = new Chart(familyCtx, {
+                type: 'bar',
+                data: {
+                    labels: FAMILY_KEYS.map(cap),
+                    datasets: [{
+                        label: 'Count',
+                        data: new Array(FAMILY_KEYS.length).fill(0),
+                        backgroundColor: withAlpha(cssVar('--accent'), 0.22),
+                        borderColor: cssVar('--accent'),
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            ticks: { color: cssVar('--text-secondary'), font: { size: 10 } },
+                            grid: { color: cssVar('--border-color') }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 5,
+                            ticks: { precision: 0, color: cssVar('--text-secondary') },
+                            grid: { color: cssVar('--border-color') }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: c => `${c.parsed.y}` } }
+                    }
+                }
+            });
+        }
+
+        function applyChartTheme() {
+            if (!categoryChart || !familyChart) return;
+
+            // Update radar chart
+            categoryChart.data.datasets[0].backgroundColor = withAlpha(cssVar('--accent'), 0.22);
+            categoryChart.data.datasets[0].borderColor = cssVar('--accent');
+            categoryChart.data.datasets[0].pointBackgroundColor = cssVar('--accent');
+            const r = categoryChart.options.scales.r;
+            r.ticks.color = cssVar('--text-secondary');
+            r.grid.color = cssVar('--border-color');
+            r.angleLines.color = cssVar('--border-color');
+            r.pointLabels.color = cssVar('--text-primary');
+            categoryChart.update();
+
+            // Update bar chart
+            familyChart.data.datasets[0].backgroundColor = withAlpha(cssVar('--accent'), 0.22);
+            familyChart.data.datasets[0].borderColor = cssVar('--accent');
+            familyChart.options.scales.x.ticks.color = cssVar('--text-secondary');
+            familyChart.options.scales.x.grid.color = cssVar('--border-color');
+            familyChart.options.scales.y.ticks.color = cssVar('--text-secondary');
+            familyChart.options.scales.y.grid.color = cssVar('--border-color');
+            familyChart.update();
+        }
+
+        function updateStats(hard = false) {
+            const hasSel = selectedEntries.length > 0;
+            qs('#categoriesEmpty').style.display = hasSel ? 'none' : 'block';
+            qs('#familiesEmpty').style.display = hasSel ? 'none' : 'block';
+
+            if (!hasSel || hard) {
+                categoryChart.data.datasets[0].data = [0, 0, 0, 0, 0]; categoryChart.update();
+                familyChart.data.datasets[0].data = new Array(FAMILY_KEYS.length).fill(0);
+                familyChart.options.scales.y.suggestedMax = 5; familyChart.update();
+                updateDNAOutput('');
+                updateDNASimSpeed(0);
+                renderMermaid('');
+                if (!hasSel) return;
+            }
+
+            const totals = Object.fromEntries(ATTRIBUTE_KEYS.map(k => [k, 0]));
+            const famCounts = Object.fromEntries(FAMILY_KEYS.map(k => [k, 0]));
+
+            selectedEntries.forEach(ent => {
+                const b = dataList.find(x => x.uuid === ent.uuid);
+                if (!b) return;
+                ATTRIBUTE_KEYS.forEach(k => totals[k] += parseInt(b.attribute?.[k] || '0', 10));
+                FAMILY_KEYS.forEach(f => { if (parseInt(b.category?.[f] || '0', 10)) famCounts[f] += 1; });
+            });
+
+            const n = selectedEntries.length || 1;
+            const avgData = ATTRIBUTE_KEYS.map(k => Math.round(totals[k] / n));
+            const famData = FAMILY_KEYS.map(f => famCounts[f]);
+
+            categoryChart.data.datasets[0].data = avgData; categoryChart.update();
+            familyChart.data.datasets[0].data = famData;
+            familyChart.options.scales.y.suggestedMax = niceRound(Math.max(5, ...famData)); familyChart.update();
+
+            // Build DNA with current per-instance field values
+            const selectionEntries = selectedEntries.map(ent => {
+                const b = dataList.find(x => x.uuid === ent.uuid);
+                const fields = (b.fields || []).map(f => ({
+                    ...f,
+                    value: firstNonEmpty(ent.fields?.[f.id], behaviorValue(f), f.placeholder, '')
+                }));
+                return { instance_id: ent.instanceId, ...b, fields };
+            });
+
+            const dna = {
+                tamedware_dna_version: "2.7",
+                generated_at_utc: new Date().toISOString(),
+                selection_entries: selectionEntries,
+                aggregate_totals: { attributes: totals, family_counts: famCounts },
+                metadata: { total_entries: selectedEntries.length, attributes_order: ATTRIBUTE_KEYS, families_order: FAMILY_KEYS }
+            };
+
+            const jsonString = JSON.stringify(dna, null, 2);
+            updateDNAOutput(jsonString);
+
+            // Update Mermaid diagram
+            const mermaidDiagram = buildMermaid(selectedEntries);
+            renderMermaid(mermaidDiagram);
+
+            const energy = Object.values(totals).reduce((a, b) => a + b, 0);
+            updateDNASimSpeed(energy);
+        }
+
+        function updateDNAOutput(jsonString) {
+            const outputElement = qs('#dnaOutput');
+            outputElement.innerHTML = colorizeJSON(jsonString);
+        }
+
+        // ===== DNA Sim speed =====
+        function updateDNASimSpeed(energy) {
+            qs('#dnaEnergy').textContent = energy ? `energy ${Math.round(energy)}` : 'idle';
+        }
+
+        // ===== Utilities =====
+        function updateCounts() { qs('#totalCount').textContent = filtered.length; qs('#selectedCount').textContent = selectedEntries.length; }
+        function updateUI() { renderBehaviorsAccordion(); renderSelected(); updateCounts(); updateStats(); }
+        function toggleTheme() {
+            const isDark = document.body.dataset.theme === 'dark';
+            document.body.dataset.theme = isDark ? '' : 'dark';
+            qs('#themeIcon').className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+            localStorage.setItem('tamedware_theme', isDark ? 'light' : 'dark');
+            applyChartTheme();
+            rerenderMermaid();
+        }
+
+        function copyDNA() {
+            const outputElement = qs('#dnaOutput');
+            const plainText = outputElement.textContent || outputElement.innerText || '';
+            if (!plainText.trim()) return;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(plainText);
+            } else {
+                // Create temporary textarea for older browsers
+                const ta = document.createElement('textarea');
+                ta.value = plainText;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+        }
+
+        function downloadDNA() {
+            const outputElement = qs('#dnaOutput');
+            const plainText = outputElement.textContent || outputElement.innerText || '';
+            if (!plainText.trim()) return;
+
+            const blob = new Blob([plainText], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const ts = new Date().toISOString().replace(/[:.]/g, '-');
+            a.href = url;
+            a.download = `tamedware_dna_${ts}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+        const qs = (s, el = document) => el.querySelector(s);
+        const qsa = (s, el = document) => Array.from(el.querySelectorAll(s));
+        const esc = (str) => String(str || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", "&#039;");
+        function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+        function niceRound(n) { if (n <= 10) return 10; const p = Math.pow(10, Math.floor(Math.log10(n))); const m = Math.ceil(n / p); const steps = [1, 2, 5, 10]; const step = steps.find(s => s >= m) || 10; return step * p; }
+        function addRandomEntry() { const pool = filtered.length ? filtered : dataList; const pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) addEntry(pick.uuid); }
+    </script>
+
+
+</body>
+
+</html>
